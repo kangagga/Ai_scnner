@@ -248,7 +248,7 @@ fun ScannerRadar(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2200, easing = LinearEasing),
+            animation = tween(durationMillis = 2000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "sweep"
@@ -261,43 +261,55 @@ fun ScannerRadar(
         Canvas(modifier = Modifier.size(size.dp)) {
             val radius = this.size.minDimension / 2f
             val center = Offset(this.size.width / 2f, this.size.height / 2f)
-            // Outer ring
-            drawCircle(color = NeonCyan.copy(alpha = 0.35f), radius = radius, style = Stroke(width = 2.dp.toPx()))
-            // Inner ring
-            drawCircle(color = NeonCyan.copy(alpha = 0.18f), radius = radius * 0.62f, style = Stroke(width = 1.5f))
-            // Crosshair
-            drawLine(
-                color = NeonCyan.copy(alpha = 0.18f),
-                start = Offset(center.x, 0f),
-                end = Offset(center.x, this.size.height),
-                strokeWidth = 1f
-            )
-            drawLine(
-                color = NeonCyan.copy(alpha = 0.18f),
-                start = Offset(0f, center.y),
-                end = Offset(this.size.width, center.y),
-                strokeWidth = 1f
-            )
+            // Lingkaran luar neon
+            drawCircle(color = NeonCyan.copy(alpha = 0.42f), radius = radius, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
+            // Lingkaran dalam lebih dalam
+            drawCircle(color = NeonCyan.copy(alpha = 0.28f), radius = radius * 0.68f, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+            // Lingkaran pusat kecil
+            drawCircle(color = ElectricBlue.copy(alpha = 0.6f), radius = radius * 0.22f, style = Stroke(width = 1.5f))
+            // Garis radar konstitus - 4 garis diagonal
+            val ringRadius = radius * 0.7f
+            drawLine(color = NeonCyan.copy(alpha = 0.22f), start = center, end = Offset(center.x + ringRadius, center.y + ringRadius), strokeWidth = 1.2f)
+            drawLine(color = NeonCyan.copy(alpha = 0.22f), start = center, end = Offset(center.x - ringRadius, center.y + ringRadius), strokeWidth = 1.2f)
+            drawLine(color = NeonCyan.copy(alpha = 0.22f), start = center, end = Offset(center.x + ringRadius, center.y - ringRadius), strokeWidth = 1.2f)
+            drawLine(color = NeonCyan.copy(alpha = 0.22f), start = center, end = Offset(center.x - ringRadius, center.y - ringRadius), strokeWidth = 1.2f)
+            // Beat effect when scanning - glow orbit
+            if (scanning) {
+                val alpha = sin((angle + 45).toRadians()).coerceIn(0.1f, 1f) * 0.15f
+                drawCircle(color = NeonCyan.copy(alpha = alpha), radius = radius * 0.95f, style = Stroke(width = 1f))
+            }
             // Sweep beam
             if (scanning) {
                 val rad = Math.toRadians(angle.toDouble())
-                val sweepX = center.x + kotlin.math.cos(rad).toFloat() * radius
-                val sweepY = center.y + kotlin.math.sin(rad).toFloat() * radius
+                val sweepX = center.x + kotlin.math.cos(rad).toFloat() * radius * 0.78f
+                val sweepY = center.y + kotlin.math.sin(rad).toFloat() * radius * 0.78f
                 drawLine(
-                    color = NeonCyan.copy(alpha = 0.7f),
+                    color = NeonCyan.copy(alpha = 0.9f),
                     start = center,
                     end = Offset(sweepX, sweepY),
-                    strokeWidth = 2.5f,
+                    strokeWidth = 3f,
                     cap = StrokeCap.Round
                 )
             }
         }
-        // Ikon tengah
-        Text(
-            text = "◎",
-            color = if (scanning) NeonCyan else TextSecondary,
-            style = MaterialTheme.typography.titleLarge
-        )
+        // Ikon tengah dengan glow
+        Box(
+            modifier = Modifier.size(size.dp).clip(RoundedCornerShape(size.dp / 4)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "◎",
+                color = if (scanning) NeonCyan else TextSecondary,
+                style = MaterialTheme.typography.titleLarge
+            )
+            // Glow effect around center icon when scanning
+            if (scanning) {
+                composeUiView { view ->
+                    view.setBackgroundResource(android.R.color.transparent)
+                }
+                // Note: glow effect is primarily visual via the canvas drawing above
+            }
+        }
     }
 }
 
