@@ -1,6 +1,7 @@
 package com.aiscanner.app.ui.components
 
 import com.aiscanner.app.ui.theme.NavyCardElevated
+import com.aiscanner.app.ui.theme.ElectricBlue
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -275,7 +276,7 @@ fun ScannerRadar(
             drawLine(color = NeonCyan.copy(alpha = 0.22f), start = center, end = Offset(center.x - ringRadius, center.y - ringRadius), strokeWidth = 1.2f)
             // Beat effect when scanning - glow orbit
             if (scanning) {
-                val alpha = sin((angle + 45).toRadians()).coerceIn(0.1f, 1f) * 0.15f
+                val alpha = kotlin.math.sin(Math.toRadians((angle + 45).toDouble())).toFloat().coerceIn(0.1f, 1f) * 0.15f
                 drawCircle(color = NeonCyan.copy(alpha = alpha), radius = radius * 0.95f, style = Stroke(width = 1f))
             }
             // Sweep beam
@@ -302,13 +303,6 @@ fun ScannerRadar(
                 color = if (scanning) NeonCyan else TextSecondary,
                 style = MaterialTheme.typography.titleLarge
             )
-            // Glow effect around center icon when scanning
-            if (scanning) {
-                composeUiView { view ->
-                    view.setBackgroundResource(android.R.color.transparent)
-                }
-                // Note: glow effect is primarily visual via the canvas drawing above
-            }
         }
     }
 }
